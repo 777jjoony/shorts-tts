@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>쇼츠 성우 변환기</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0e0f11;
+    --surface: #16181c;
+    --surface2: #1e2026;
+    --border: #2a2d35;
+    --border2: #3a3d47;
+    --accent: #7c6bff;
+    --accent2: #5c4dcc;
+    --text: #e8eaf0;
+    --text2: #9098b0;
+    --text3: #5c6480;
+    --success: #3ecf8e;
+    --danger: #ff5f5f;
+    --warn: #f0a500;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1rem;
+  }
+
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+  }
+
+  .header {
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .header h1 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    margin-bottom: 4px;
+  }
+
+  .header p {
+    font-size: 13px;
+    color: var(--text2);
+  }
+
+  .dot {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    margin-right: 8px;
+    vertical-align: middle;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+  }
+
+  .card-title {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 12px;
+  }
+
+  label {
+    font-size: 13px;
+    color: var(--text2);
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  input[type="text"], input[type="password"], select, textarea {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 14px;
+    padding: 10px 14px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  input[type="text"]:focus, input[type="password"]:focus, select:focus, textarea:focus {
+    border-color: var(--accent);
+  }
+
+  input[type="password"] {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 0.05em;
+  }
+
+  select {
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239098b0' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 36px;
+  }
+
+  textarea {
+    resize: vertical;
+    line-height: 1.75;
+    min-height: 160px;
+  }
+
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .input-row { display: flex; gap: 8px; }
+  .input-row input { flex: 1; }
+
+  button {
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 10px 18px;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+
+  button:hover { background: var(--border); border-color: var(--border2); }
+  button:active { transform: scale(0.98); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--accent2); border-color: var(--accent2); }
+
+  .slider-row { margin-bottom: 14px; }
+  .slider-header { display: flex; justify-content: space-between; margin-bottom: 6px; }
+  .slider-header label { margin: 0; }
+  .slider-val { font-size: 13px; font-weight: 500; color: var(--text); font-family: 'JetBrains Mono', monospace; }
+
+  input[type="range"] {
+    width: 100%;
+    height: 4px;
+    appearance: none;
+    background: var(--border2);
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+    border: 2px solid var(--bg);
+  }
+
+  .status-line {
+    font-size: 13px;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    margin-top: 10px;
+  }
+  .status-ok { background: rgba(62,207,142,0.1); color: var(--success); border: 1px solid rgba(62,207,142,0.2); }
+  .status-err { background: rgba(255,95,95,0.1); color: var(--danger); border: 1px solid rgba(255,95,95,0.2); }
+  .status-info { background: rgba(124,107,255,0.1); color: var(--accent); border: 1px solid rgba(124,107,255,0.2); }
+
+  .char-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .char-count { font-size: 12px; font-family: 'JetBrains Mono', monospace; color: var(--text3); }
+
+  .btn-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+
+  audio {
+    width: 100%;
+    margin-top: 10px;
+    filter: invert(1) hue-rotate(180deg);
+    border-radius: var(--radius-sm);
+  }
+
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .stat-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+  }
+  .stat-val { font-size: 20px; font-weight: 700; color: var(--text); font-family: 'JetBrains Mono', monospace; }
+  .stat-lbl { font-size: 11px; color: var(--text3); margin-top: 4px; }
+
+  .loading {
+    text-align: center;
+    padding: 2rem;
+    color: var(--text2);
+    font-size: 14px;
+  }
+
+  .spinner {
+    display: inline-block;
+    width: 20px; height: 20px;
+    border: 2px solid var(--border2);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .tip {
+    font-size: 12px;
+    color: var(--text3);
+    margin-top: 8px;
+    line-height: 1.6;
+  }
+
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-weight: 500;
+  }
+  .badge-purple { background: rgba(124,107,255,0.15); color: var(--accent); }
+  .badge-green { background: rgba(62,207,142,0.15); color: var(--success); }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <h1><span class="dot"></span>쇼츠 성우 변환기</h1>
+    <p>ElevenLabs AI TTS · 문장부호 기반 자연스러운 억양 · MP3 다운로드</p>
+  </div>
+
+  <!-- API 키 -->
+  <div class="card">
+    <div class="card-title">API 키</div>
+    <div class="input-row">
+      <input type="password" id="api-key" placeholder="sk_..." autocomplete="off" />
+      <button onclick="loadVoices()">연결</button>
+    </div>
+    <div id="key-status" class="status-line status-info" style="display:none;"></div>
+    <p class="tip">키는 브라우저에서만 사용되며 어디에도 저장되지 않습니다.</p>
+  </div>
+
+  <!-- 음성 설정 -->
+  <div class="card">
+    <div class="card-title">음성 설정</div>
+    <div class="row2" style="margin-bottom:14px;">
+      <div>
+        <label>목소리</label>
+        <select id="voice-select" disabled>
+          <option>먼저 API 키를 연결하세요</option>
+        </select>
+      </div>
+      <div>
+        <label>모델</label>
+        <select id="model-select">
+          <option value="eleven_multilingual_v2">Multilingual v2 ★ 한국어 최적</option>
+          <option value="eleven_turbo_v2_5">Turbo v2.5 (빠름)</option>
+          <option value="eleven_monolingual_v1">Monolingual v1 (영어 전용)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="slider-row">
+      <div class="slider-header">
+        <label>안정성 (낮을수록 표현력↑)</label>
+        <span class="slider-val" id="stab-out">0.50</span>
+      </div>
+      <input type="range" id="stab" min="0" max="1" step="0.05" value="0.5"
+        oninput="document.getElementById('stab-out').textContent=parseFloat(this.value).toFixed(2)" />
+    </div>
+
+    <div class="slider-row">
+      <div class="slider-header">
+        <label>명확성 (높을수록 원본 음색 유지)</label>
+        <span class="slider-val" id="sim-out">0.75</span>
+      </div>
+      <input type="range" id="sim" min="0" max="1" step="0.05" value="0.75"
+        oninput="document.getElementById('sim-out').textContent=parseFloat(this.value).toFixed(2)" />
+    </div>
+
+    <div class="slider-row" style="margin-bottom:0;">
+      <div class="slider-header">
+        <label>스타일 강도</label>
+        <span class="slider-val" id="style-out">0.30</span>
+      </div>
+      <input type="range" id="style-boost" min="0" max="1" step="0.05" value="0.3"
+        oninput="document.getElementById('style-out').textContent=parseFloat(this.value).toFixed(2)" />
+    </div>
+  </div>
+
+  <!-- 대본 -->
+  <div class="card">
+    <div class="card-title">대본 입력</div>
+    <div class="char-row">
+      <span style="font-size:13px; color:var(--text2);">쉼표·마침표·느낌표·물음표를 살려서 붙여넣으세요.</span>
+      <span class="char-count" id="char-count">0자</span>
+    </div>
+    <textarea id="script-text" placeholder="예시:&#10;안녕하세요! 오늘은 코스트코에서 발견한 초특가 상품을 소개해드릴게요.&#10;이거, 진짜 안 사면 후회합니다. 가격 보시면 깜짝 놀라실 거예요!" oninput="updateCount()"></textarea>
+    <div class="btn-row">
+      <button class="btn-primary" id="btn-gen" onclick="generateTTS()" disabled>음성 생성</button>
+      <button onclick="clearAll()">초기화</button>
+    </div>
+  </div>
+
+  <!-- 로딩 -->
+  <div class="card" id="loading-card" style="display:none;">
+    <div class="loading">
+      <span class="spinner"></span>
+      AI 성우가 대본을 읽는 중입니다...
+    </div>
+  </div>
+
+  <!-- 결과 -->
+  <div class="card" id="result-card" style="display:none;">
+    <div class="card-title">생성 완료 <span class="badge badge-green">완료</span></div>
+    <audio id="audio-player" controls></audio>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-val" id="used-chars">-</div>
+        <div class="stat-lbl">이번 생성 글자수</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="remain-credits">-</div>
+        <div class="stat-lbl">잔여 크레딧</div>
+      </div>
+    </div>
+    <div class="btn-row" style="margin-top:14px;">
+      <button class="btn-primary" onclick="downloadAudio()">MP3 다운로드</button>
+      <button onclick="generateTTS()">다시 생성</button>
+    </div>
+  </div>
+
+  <!-- 오류 -->
+  <div class="card" id="error-card" style="display:none;">
+    <div class="status-line status-err" id="error-msg"></div>
+  </div>
+
+</div>
+
+<script>
+let audioBlob = null;
+let voices = [];
+
+function updateCount() {
+  const t = document.getElementById('script-text').value;
+  document.getElementById('char-count').textContent = t.length + '자';
+}
+
+function clearAll() {
+  document.getElementById('script-text').value = '';
+  updateCount();
+  document.getElementById('result-card').style.display = 'none';
+  document.getElementById('error-card').style.display = 'none';
+}
+
+function showStatus(msg, type) {
+  const el = document.getElementById('key-status');
+  el.textContent = msg;
+  el.className = 'status-line status-' + type;
+  el.style.display = 'block';
+}
+
+async function loadVoices() {
+  const key = document.getElementById('api-key').value.trim();
+  if (!key) { showStatus('API 키를 입력해주세요.', 'err'); return; }
+  showStatus('연결 중...', 'info');
+  try {
+    const res = await fetch('https://api.elevenlabs.io/v1/voices', {
+      headers: { 'xi-api-key': key }
+    });
+    if (!res.ok) throw new Error('인증 실패 — API 키를 확인해주세요. (status ' + res.status + ')');
+    const data = await res.json();
+    voices = data.voices || [];
+    const sel = document.getElementById('voice-select');
+    sel.innerHTML = '';
+    sel.disabled = false;
+    voices.forEach(v => {
+      const o = document.createElement('option');
+      o.value = v.voice_id;
+      o.textContent = v.name + (v.labels?.accent ? ' · ' + v.labels.accent : '');
+      sel.appendChild(o);
+    });
+    document.getElementById('btn-gen').disabled = false;
+    showStatus('연결 완료 · ' + voices.length + '개 음성 로드됨', 'ok');
+    loadCredits(key);
+  } catch(e) {
+    showStatus(e.message, 'err');
+  }
+}
+
+async function loadCredits(key) {
+  try {
+    const res = await fetch('https://api.elevenlabs.io/v1/user/subscription', {
+      headers: { 'xi-api-key': key }
+    });
+    if (!res.ok) return;
+    const d = await res.json();
+    const remain = (d.character_limit || 0) - (d.character_count || 0);
+    document.getElementById('remain-credits').textContent = remain.toLocaleString();
+  } catch(e) {}
+}
+
+async function generateTTS() {
+  const key = document.getElementById('api-key').value.trim();
+  const text = document.getElementById('script-text').value.trim();
+  const voiceId = document.getElementById('voice-select').value;
+  const model = document.getElementById('model-select').value;
+  const stability = parseFloat(document.getElementById('stab').value);
+  const similarity = parseFloat(document.getElementById('sim').value);
+  const style = parseFloat(document.getElementById('style-boost').value);
+
+  if (!text) { showError('대본을 입력해주세요.'); return; }
+  if (!voiceId) { showError('음성을 선택해주세요.'); return; }
+
+  document.getElementById('loading-card').style.display = 'block';
+  document.getElementById('result-card').style.display = 'none';
+  document.getElementById('error-card').style.display = 'none';
+  document.getElementById('btn-gen').disabled = true;
+
+  try {
+    const res = await fetch('https://api.elevenlabs.io/v1/text-to-speech/' + voiceId, {
+      method: 'POST',
+      headers: {
+        'xi-api-key': key,
+        'Content-Type': 'application/json',
+        'Accept': 'audio/mpeg'
+      },
+      body: JSON.stringify({
+        text: text,
+        model_id: model,
+        voice_settings: {
+          stability: stability,
+          similarity_boost: similarity,
+          style: style,
+          use_speaker_boost: true
+        }
+      })
+    });
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail?.message || '생성 실패 (status ' + res.status + ')');
+    }
+
+    audioBlob = await res.blob();
+    const url = URL.createObjectURL(audioBlob);
+    const player = document.getElementById('audio-player');
+    player.src = url;
+
+    document.getElementById('used-chars').textContent = text.length.toLocaleString() + '자';
+    document.getElementById('loading-card').style.display = 'none';
+    document.getElementById('result-card').style.display = 'block';
+    document.getElementById('btn-gen').disabled = false;
+    loadCredits(key);
+  } catch(e) {
+    document.getElementById('loading-card').style.display = 'none';
+    document.getElementById('btn-gen').disabled = false;
+    showError(e.message);
+  }
+}
+
+function downloadAudio() {
+  if (!audioBlob) return;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(audioBlob);
+  a.download = 'shorts_voice_' + Date.now() + '.mp3';
+  a.click();
+}
+
+function showError(msg) {
+  document.getElementById('error-msg').textContent = msg;
+  document.getElementById('error-card').style.display = 'block';
+}
+</script>
+</body>
+</html>
